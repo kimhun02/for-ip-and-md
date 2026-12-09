@@ -1,4 +1,4 @@
-# Codemap
+c# Codemap
 
 Use this map to select the smallest relevant scope. Run package commands from the course directory, never from the repository root.
 
