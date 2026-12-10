@@ -10,7 +10,8 @@
     "sourceMap": true,
     "strict": true,
     "moduleResolution": "bundler",
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "types": ["$app/types", "bun"]
   },
   "include": ["src", "test", "e2e", "*"],
   "exclude": ["src/service-worker", "node_modules", ".svelte-kit", "build", "test-results", "playwright-report"]
