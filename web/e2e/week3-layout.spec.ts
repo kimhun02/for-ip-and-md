@@ -18,11 +18,17 @@ test("จอแคบไม่มีการเลื่อนซ้ายข�
   expect(fits).toBe(true);
 });
 
-test("Tab ตามลำดับและเห็นกรอบ focus", async ({ page }) => {
+test("Tab ตามลำดับและเห็นกรอบ focus รวมถึงปุ่มลบเมื่อมีสินค้า", async ({ page }) => {
   await page.goto("/week2/index.html");
+  await expect(page.locator("button[data-remove-product]")).toHaveCount(0);
+
   const controls = [
     page.getByRole("link", { name: "สินค้า", exact: true }),
-    page.getByRole("link", { name: "ตะกร้าตัวอย่าง", exact: true }),
+    page.getByRole("link", { name: "Shopping Cart", exact: true }),
+    page.getByLabel("จำนวนสมุดบันทึก (1–99 ชิ้น)", { exact: true }),
+    page.getByRole("button", { name: "ใส่ในตะกร้า", exact: true }).nth(0),
+    page.getByLabel("จำนวนปากกา (1–99 ชิ้น)", { exact: true }),
+    page.getByRole("button", { name: "ใส่ในตะกร้า", exact: true }).nth(1),
     page.getByLabel("สินค้าที่สนใจ", { exact: true }),
     page.getByLabel("จำนวนที่สนใจ", { exact: true }),
     page.getByRole("button", { name: "ทดลองส่งข้อมูล", exact: true }),
@@ -34,4 +40,20 @@ test("Tab ตามลำดับและเห็นกรอบ focus", asyn
     await expect(control).toBeFocused();
     await expect(control).toHaveCSS("outline-style", "solid");
   }
+
+  const addNotebook = page.locator('button[data-add-product="notebook"]');
+  await addNotebook.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#cart-count")).toHaveText("1");
+
+  const removeNotebook = page.locator('button[data-remove-product="notebook"]');
+  await expect(removeNotebook).toBeVisible();
+  await page.locator('button[data-add-product="pen"]').focus();
+  await page.keyboard.press("Tab");
+  await expect(removeNotebook).toBeFocused();
+  await expect(removeNotebook).toHaveCSS("outline-style", "solid");
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#cart-count")).toHaveText("0");
+  await expect(removeNotebook).toHaveCount(0);
 });
