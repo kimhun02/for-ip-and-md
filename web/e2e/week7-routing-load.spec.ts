@@ -3,16 +3,18 @@ import { expect, test } from "@playwright/test";
 test("loads layout and resources from the Web mock", async ({ page }) => {
   await page.goto("/week7");
 
-  await expect(
-    page.getByRole("heading", { name: "ทรัพยากรตัวอย่าง" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "หน้าบัญชีตัวอย่าง" }),
-  ).toBeVisible();
-  await expect(page.getByText("USB-C Adapter")).toBeVisible();
-  await expect(page.getByText("Wireless Keyboard")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ทรัพยากรตัวอย่าง" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "หน้าทรัพยากร" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "หน้าบัญชีตัวอย่าง" })).toBeVisible();
+  await expect(page.getByText("Notebook Notebook-01 12900 พร้อมใช้งาน")).toBeVisible();
+  await expect(page.getByText("Pen Pen-02 2500 พร้อมใช้งาน")).toBeVisible();
   await expect(page.getByRole("status")).toHaveText(
     "สถานะ UI: ยังไม่ได้เข้าสู่ระบบตัวอย่าง",
+  );
+  await expect(page.getByRole("list")).toHaveCSS("list-style-type", "disc");
+  await expect(page.getByRole("link", { name: "หน้าบัญชีตัวอย่าง" })).toHaveCSS(
+    "text-decoration-line",
+    "underline",
   );
 });
 
@@ -90,4 +92,15 @@ test("rejects JSON with the wrong shape", async ({ page }) => {
   await page.getByRole("link", { name: "หน้าทรัพยากร" }).click();
   await expect(page.getByRole("alert")).toHaveText("ข้อมูลตัวอย่างไม่ตรงรูปแบบ");
   await expect(page.getByText("Broken")).toHaveCount(0);
+});
+
+test("shows empty state", async ({ page }) => {
+  await page.goto("/week7/account");
+  await page.route("**/week7/resources.json", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.getByRole("link", { name: "หน้าทรัพยากร" }).click();
+  await expect(page.getByText("ไม่พบ resources ใน mock")).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });

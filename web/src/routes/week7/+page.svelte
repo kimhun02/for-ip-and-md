@@ -28,6 +28,9 @@
         <li>
           <strong>{resource.name}</strong>
           <span>{resource.code}</span>
+          {#if resource.priceSatang !== undefined}
+            <span>{resource.priceSatang}</span>
+          {/if}
           <span>{resource.isActive ? "พร้อมใช้งาน" : "ปิดใช้งาน"}</span>
         </li>
       {/each}
